@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "arafat-portfolio-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-13",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "arafat-portfolio-db",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "FRONTEND_ORIGINS": "https://arafat-zihad.vercel.app"
+  }
+}

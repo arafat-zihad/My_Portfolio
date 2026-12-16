@@ -2,3 +2,10 @@ node_modules
 dist
 *.local
 .DS_Store
+
+.vite/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+
+frontend/*.tsbuildinfo
