@@ -1,21 +1,27 @@
+import { notFound } from 'next/navigation';
+import { getContent } from '../../lib/content';
 import PortfolioLayout from '../../components/PortfolioLayout';
 import SectionHeader from '../../components/SectionHeader';
-import { readingMinutes, writing } from '../../content/writing';
+import { readingMinutes } from '../../content/writing';
 import { pageMetadata } from '../../lib/site';
 import WritingArchive from './WritingArchive';
 import './writing.css';
 
-const description = 'Notes on building for the web, from architecture decisions to practical checks.';
+export async function generateMetadata() {
+  const { sections, profile } = await getContent();
+  return pageMetadata(`${sections.writing.title} | ${profile.fullName}`, sections.writing.description, '/writing');
+}
 
-export const metadata = pageMetadata('Writing | Arafat Zihad', description, '/writing');
-
-export default function WritingPage() {
+export default async function WritingPage() {
+  const { articles: writing, sections } = await getContent();
+  const header = sections.writing;
+  if (!header.visible) notFound();
   const posts = writing.map(({ sections, ...post }) => ({ ...post, minutes: readingMinutes({ ...post, sections }) }));
 
   return (
     <PortfolioLayout path="/writing">
       <section className="section-container writing-shell" aria-labelledby="writing-heading">
-        <SectionHeader title="writing" description={description} linkText="" link="" headingLevel={1} />
+        <SectionHeader id="writing-heading" title={header.title} description={header.description} linkText="" link="" headingLevel={1} />
         <WritingArchive posts={posts} />
       </section>
     </PortfolioLayout>

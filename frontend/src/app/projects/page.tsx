@@ -1,13 +1,14 @@
+import { getContent } from '../../lib/content';
 import PortfolioLayout from '../../components/PortfolioLayout';
 import ProjectsSection from '../../components/ProjectsSection';
 import { getProjects } from '../../lib/projects';
 import { pageMetadata } from '../../lib/site';
 
-export const metadata = pageMetadata(
-  'Project Archive | Arafat Zihad',
-  'Browse the complete portfolio of projects by Arafat Zihad.',
-  '/projects',
-);
+export async function generateMetadata() {
+  const { profile, sections } = await getContent();
+  const header = sections['projects'];
+  return pageMetadata(`${header.title || 'Projects'} | ${profile.fullName}`, header.description || 'Browse the portfolio’s projects.', '/projects');
+}
 
 export default async function ProjectsPage() {
   return (

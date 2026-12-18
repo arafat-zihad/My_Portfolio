@@ -2,15 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 
-const links = [
-  { label: 'home', href: '/' },
-  { label: 'writing', href: '/writing' },
-  { label: 'projects', href: '/projects' },
-  { label: 'about-me', href: '/about' },
-  { label: 'contact', href: '/contact' },
-];
-
-const Navbar = ({ path, navtext, email }: { path: string; navtext: string; email: string }) => {
+const Navbar = ({ path, navtext, email, hire, links, logo }: {
+  path: string; navtext: string; email: string; hire: string; logo: string; links: { label: string; href: string }[];
+}) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -29,7 +23,7 @@ const Navbar = ({ path, navtext, email }: { path: string; navtext: string; email
     <nav className="navbar-wrapper" aria-label="Main navigation">
       <div id="nav" className={`navbar-container ${isScrolled ? 'shadow-glow' : ''}`}>
         <a href="/" className="navbar-logo-link">
-          <img src="/logo/logo.png" height={25} width={25} alt="Arafat Zihad - Logo" loading="eager" />
+          <img src={logo} height={25} width={25} alt="" loading="eager" />
           <span className="navbar-logo-text">
             {navtext}
           </span>
@@ -70,7 +64,7 @@ const Navbar = ({ path, navtext, email }: { path: string; navtext: string; email
             })}
             <li className="navbar-hire-item">
               <a href={'mailto:' + email} className="navbar-hire-btn">
-                HIRE ME
+                {hire}
               </a>
             </li>
           </ul>

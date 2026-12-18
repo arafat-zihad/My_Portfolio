@@ -34,12 +34,25 @@ for (const file of files) {
   // This attribute comes from the validated origin rendered by the status page.
   const backendOrigin = nodes.find((node) => node.tagName === 'main')
     ?.attrs.find(({ name }) => name === 'data-backend-origin')?.value;
+  const analyticsEndpoint = nodes.find((node) => node.tagName === 'script' &&
+    node.attrs.some(({ name, value }) => name === 'src' && value === 'https://gc.zgo.at/count.js'))
+    ?.attrs.find(({ name }) => name === 'data-goatcounter')?.value;
+  const connectSources = [
+    backendOrigin && new URL(backendOrigin).origin,
+    analyticsEndpoint && new URL(analyticsEndpoint).origin,
+  ].filter(Boolean);
+  const imageOrigins = new Set<string>();
+  for (const node of nodes) {
+    if (node.tagName !== 'img') continue;
+    const source = node.attrs.find(({ name }) => name === 'src')?.value;
+    if (source?.startsWith('https://')) imageOrigins.add(new URL(source).origin);
+  }
   const policy = [
     "default-src 'self'",
-    `script-src 'self' ${Array.from(hashes).join(' ')}`.trimEnd(),
+    ['script-src', "'self'", ...hashes, ...(analyticsEndpoint ? ['https://gc.zgo.at'] : [])].join(' '),
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
-    ...(backendOrigin ? [`connect-src 'self' ${new URL(backendOrigin).origin}`] : []),
+    ["img-src", "'self'", "data:", ...imageOrigins, ...(analyticsEndpoint ? [analyticsEndpoint] : [])].join(' '),
+    ...(connectSources.length ? [`connect-src 'self' ${connectSources.join(' ')}`] : []),
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",

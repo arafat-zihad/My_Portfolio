@@ -8,6 +8,27 @@
       "when": 1797183743265,
       "tag": "0000_article_metrics",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797503745539,
+      "tag": "0001_owner_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797505088465,
+      "tag": "0002_site_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797505341979,
+      "tag": "0003_site_analytics",
+      "breakpoints": true
     }
   ]
 }

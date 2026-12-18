@@ -1,14 +1,12 @@
 import React from 'react';
-import portfolio from "../content/portfolio.json";
+import { getContent } from '../lib/content';
 import SectionHeader from './SectionHeader';
 
-function SkillIcon({ skill }: { skill: string }) {
-  const name = skill.split('/').at(-1)?.split('.')[0] ?? skill;
-
+function SkillIcon({ name, icon }: { name: string; icon: string }) {
   return (
     <div className="icons-row-wrapper">
       <div className="icons-row-group">
-        <img src={skill} alt={`Skill - ${name}`} className="icons-row-image" />
+        {icon ? <img src={icon} alt={`Skill - ${name}`} className="icons-row-image" /> : <span className="badge">{name}</span>}
         <div className="icons-row-tooltip">
           <span className="icons-row-tooltip-hash">#</span>
           {name}
@@ -19,8 +17,8 @@ function SkillIcon({ skill }: { skill: string }) {
   );
 }
 
-const SkillsSection = () => {
-  const { skills } = portfolio;
+const SkillsSection = async () => {
+  const { skills, sections } = await getContent();
 
   const row1 = skills.slice(0, 7);
   const row2 = skills.slice(7);
@@ -29,8 +27,8 @@ const SkillsSection = () => {
     <section aria-labelledby="skills-heading" className="skills-section">
       <div className="skills-container">
         <SectionHeader
-          title={"skills"}
-          description={"Exploring Technologiessss"}
+          id="skills-heading" title={sections.skills.title}
+          description={sections.skills.description}
           linkText={""}
           link={""}
         />
@@ -38,13 +36,13 @@ const SkillsSection = () => {
         <div className="skills-rows">
           <div className="skills-row-between">
             {row1.map((skill) => (
-              <SkillIcon skill={skill} key={skill} />
+              <SkillIcon {...skill} key={skill.name} />
             ))}
           </div>
 
           <div className="skills-row-around">
             {row2.map((skill) => (
-              <SkillIcon skill={skill} key={skill} />
+              <SkillIcon {...skill} key={skill.name} />
             ))}
           </div>
 

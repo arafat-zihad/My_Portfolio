@@ -14,6 +14,7 @@
 
 
 body {
+  font-family: var(--portfolio-body, inherit);
   background: var(--background);
   color: var(--foreground);
   cursor: url("/cursor/cursor-normal.png"), auto;
@@ -222,7 +223,7 @@ button,
 .about-intro-text {
   font-size: 0.875rem;
   line-height: 1.25rem;
-  font-family: monospace;
+  font-family: var(--portfolio-mono, monospace);
   color: #d1d5db;
 }
 
@@ -252,7 +253,7 @@ button,
 .about-card-title {
   font-size: 1.25rem;
   line-height: 1.75rem;
-  font-family: monospace;
+  font-family: var(--portfolio-mono, monospace);
   color: var(--accent);
   margin-bottom: 0.5rem;
 }
@@ -260,7 +261,7 @@ button,
 .about-list {
   @apply flex flex-col;
   gap: 0.5rem;
-  font-family: monospace;
+  font-family: var(--portfolio-mono, monospace);
   padding: 0;
   margin: 0;
   list-style: none;
@@ -280,7 +281,7 @@ button,
   color: #d1d5db;
   font-size: 0.875rem;
   line-height: 1.25rem;
-  font-family: monospace;
+  font-family: var(--portfolio-mono, monospace);
   margin: 0;
 }
 
@@ -296,7 +297,7 @@ button,
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
   border-radius: 0.375rem;
-  font-family: monospace;
+  font-family: var(--portfolio-mono, monospace);
   font-size: 0.875rem;
   line-height: 1.25rem;
   @apply no-underline;
@@ -359,7 +360,7 @@ button,
     @apply w-full;
     font-size: 1.125rem;
     line-height: 1.75rem;
-    font-family: monospace;
+    font-family: var(--portfolio-mono, monospace);
 }
 @media (min-width: 768px) {
     .contact-text-wrapper {
@@ -483,7 +484,7 @@ button,
 
 .footer-text {
     @apply text-center;
-    font-family: monospace;
+    font-family: var(--portfolio-mono, monospace);
     color: #9ca3af; /* gray-400 */
 }
 
@@ -564,48 +565,48 @@ button,
 }
 
 .hero-name {
-  font-size: 2.5rem;
+  font-size: calc(2.5rem * var(--heading-scale, 1));
   line-height: 1;
   @apply font-bold;
   margin-bottom: 1.5rem;
-  font-family: monospace;
+  font-family: var(--portfolio-mono, monospace);
   @apply uppercase;
   order: 2;
 }
 
 @media (min-width: 768px) {
   .hero-name {
-    font-size: 3.75rem;
+    font-size: calc(3.75rem * var(--heading-scale, 1));
     line-height: 1;
   }
 }
 
 @media (min-width: 1024px) {
   .hero-name {
-    font-size: 6rem;
+    font-size: calc(6rem * var(--heading-scale, 1));
     line-height: 1;
   }
 }
 
 .hero-greeting {
-  font-size: 1.25rem;
+  font-size: calc(1.25rem * var(--heading-scale, 1));
   line-height: 1.75rem;
   @apply font-bold;
   margin-bottom: 1.5rem;
-  font-family: monospace;
+  font-family: var(--portfolio-mono, monospace);
   order: 1;
 }
 
 @media (min-width: 768px) {
   .hero-greeting {
-    font-size: 1.5rem;
+    font-size: calc(1.5rem * var(--heading-scale, 1));
     line-height: 2rem;
   }
 }
 
 @media (min-width: 1024px) {
   .hero-greeting {
-    font-size: 3rem;
+    font-size: calc(3rem * var(--heading-scale, 1));
     line-height: 1;
   }
 }
@@ -820,7 +821,7 @@ button,
   font-weight: 600;
   white-space: nowrap;
   color: #fff;
-  font-family: monospace;
+  font-family: var(--portfolio-mono, monospace);
   @apply uppercase;
 }
 @media (min-width: 768px) {
@@ -906,7 +907,7 @@ button,
   @apply block;
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
-  font-family: monospace;
+  font-family: var(--portfolio-mono, monospace);
   font-size: 1.125rem;
   color: var(--grey, #888);
   @apply no-underline;
@@ -953,7 +954,7 @@ button,
   font-size: 1rem;
   padding: 0.5rem 1.25rem;
   @apply text-center;
-  font-family: monospace;
+  font-family: var(--portfolio-mono, monospace);
   @apply no-underline inline-block;
 }
 .navbar-hire-btn:hover {
@@ -1027,7 +1028,7 @@ button,
     padding-right: 0.5rem;
     background-color: var(--card-badge);
     border-radius: 2rem;
-    font-family: monospace;
+    font-family: var(--portfolio-mono, monospace);
     font-size: 11px;
     font-weight: 300;
     letter-spacing: 0.025em;
@@ -1056,15 +1057,15 @@ button,
 }
 
 .project-card-title {
-    font-family: monospace;
-    font-size: 26px;
+    font-family: var(--portfolio-mono, monospace);
+    font-size: calc(26px * var(--heading-scale, 1));
     font-weight: 600;
     letter-spacing: -0.025em;
     margin: 0;
 }
 @media (min-width: 768px) {
     .project-card-title {
-        font-size: 34px;
+        font-size: calc(34px * var(--heading-scale, 1));
     }
 }
 
@@ -1102,7 +1103,7 @@ button,
 }
 
 .project-card-description {
-    font-family: monospace;
+    font-family: var(--portfolio-mono, monospace);
     font-weight: 300;
     font-size: 0.875rem; /* text-sm */
     margin: 0;
@@ -1158,7 +1159,7 @@ button,
   margin-right: 0.5rem;
   border-radius: 0.375rem;
   font-size: 0.875rem;
-  font-family: monospace;
+  font-family: var(--portfolio-mono, monospace);
   border: none;
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
@@ -1175,7 +1176,7 @@ button,
   padding: 0.75rem 1.5rem;
   border-radius: 0.375rem;
   font-size: 0.875rem;
-  font-family: monospace;
+  font-family: var(--portfolio-mono, monospace);
   @apply no-underline;
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
@@ -1291,7 +1292,7 @@ button,
 }
 
 .section-header-title {
-    font-size: 1.875rem;
+    font-size: calc(1.875rem * var(--heading-scale, 1));
     line-height: 2.25rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     font-weight: 400;
@@ -1300,7 +1301,7 @@ button,
 
 @media (min-width: 768px) {
     .section-header-title {
-        font-size: 42px;
+        font-size: calc(42px * var(--heading-scale, 1));
         line-height: 1.2;
     }
 }

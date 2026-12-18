@@ -1,13 +1,14 @@
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import { Hono } from 'hono';
-import { timingSafeEqual } from 'hono/utils/buffer';
 import { cors } from 'hono/cors';
-import portfolio from '../../frontend/src/content/portfolio.json';
-import { writing } from '../../frontend/src/content/writing';
-import { articleMetrics } from './db/schema';
+import { articleMetrics, siteAnalytics } from './db/schema';
 
-type Bindings = Env & { DASHBOARD_TOKEN?: string };
+import { goatCounterSite, syncArticleVisits } from './goatcounter';
+
+import auth, { checkAdminOrigin, ownerOnly, type Bindings } from './auth';
+import cms, { publicSite, readSite } from './cms';
+
 const app = new Hono<{ Bindings: Bindings }>();
 
 app.use('*', async (c, next) => {
@@ -16,11 +17,13 @@ app.use('*', async (c, next) => {
   c.header('X-Content-Type-Options', 'nosniff');
 });
 
+function frontendOrigin(origin: string, c: { env: Bindings }) {
+  const allowed = c.env.FRONTEND_ORIGINS.split(',').map((value) => value.trim());
+  return allowed.includes(origin) ? origin : '';
+}
+
 const frontendCors = cors({
-  origin: (origin, c) => {
-    const allowed = c.env.FRONTEND_ORIGINS.split(',').map((value: string) => value.trim());
-    return allowed.includes(origin) ? origin : '';
-  },
+  origin: frontendOrigin,
   allowMethods: ['GET', 'HEAD'],
   allowHeaders: ['Authorization'],
 });
@@ -29,16 +32,20 @@ app.use('/health', frontendCors);
 
 app.get('/health', (c) => c.json({ status: 'ok' }));
 
-app.get('/api/projects', (c) => c.json({ projects: portfolio.projects }));
+app.get('/api/site', async (c) => c.json(await publicSite(c.env.DB)));
 
-app.get('/api/projects/:slug', (c) => {
-  const project = portfolio.projects.find(({ slug }) => slug === c.req.param('slug'));
+app.get('/api/projects', async (c) => c.json({ projects: (await publicSite(c.env.DB)).projects }));
+
+app.get('/api/projects/:slug', async (c) => {
+  const project = (await publicSite(c.env.DB)).projects.find(({ slug }) => slug === c.req.param('slug'));
   return project ? c.json({ project }) : c.notFound();
 });
 
+app.use('/api/writing/:slug/visits', frontendCors);
+
 app.get('/api/writing/:slug/visits', async (c) => {
   const slug = c.req.param('slug');
-  if (!writing.some((article) => article.slug === slug)) return c.notFound();
+  if (!(await publicSite(c.env.DB)).articles.some((article) => article.slug === slug && article.showVisits)) return c.notFound();
 
   const [metrics] = await drizzle(c.env.DB)
     .select({ visits: articleMetrics.visits, syncedAt: articleMetrics.syncedAt })
@@ -53,25 +60,18 @@ app.get('/api/writing/:slug/visits', async (c) => {
   });
 });
 
-app.use('/api/admin/analytics', frontendCors);
+app.use('/api/admin/*', checkAdminOrigin);
+app.route('/api/admin/auth', auth);
+app.route('/api/admin/content', cms);
 
-app.get('/api/admin/analytics', async (c, next) => {
-  const token = c.env.DASHBOARD_TOKEN;
-  if (!token || token.length < 32) {
-    return c.json({ error: { code: 'DASHBOARD_UNAVAILABLE', message: 'Dashboard access is not configured' } }, 503);
-  }
-  const supplied = c.req.header('Authorization')?.match(/^Bearer ([A-Za-z0-9._~+/-]+=*)$/i)?.[1];
-  if (!supplied || !(await timingSafeEqual(supplied, token))) {
-    c.header('WWW-Authenticate', 'Bearer');
-    return c.json({ error: { code: 'UNAUTHORIZED', message: 'Dashboard token is invalid or missing' } }, 401);
-  }
-  await next();
-}, async (c) => {
+app.get('/api/admin/analytics', ownerOnly, async (c) => {
   const rows = await drizzle(c.env.DB).select().from(articleMetrics);
   const metrics = new Map(rows.map((row) => [row.articleSlug, row]));
 
   return c.json({
-    articles: writing.map(({ slug, title, category, publishedAt }) => {
+    overview: (await drizzle(c.env.DB).select().from(siteAnalytics).where(eq(siteAnalytics.id, 1)))[0] ?? null,
+    canSync: Boolean(goatCounterSite(c.env.GOATCOUNTER_SITE) && c.env.GOATCOUNTER_API_KEY),
+    articles: (await readSite(c.env.DB)).content.articles.map(({ slug, title, category, publishedAt }) => {
       const row = metrics.get(slug);
       return {
         slug,
@@ -83,6 +83,19 @@ app.get('/api/admin/analytics', async (c, next) => {
       };
     }),
   });
+});
+
+app.post('/api/admin/analytics/sync', ownerOnly, async (c) => {
+  const site = goatCounterSite(c.env.GOATCOUNTER_SITE);
+  const key = c.env.GOATCOUNTER_API_KEY;
+  if (!site || !key) return c.json({ error: { message: 'GoatCounter is not configured.' } }, 503);
+  try {
+    await syncArticleVisits(c.env.DB, site, key);
+    return c.json({ status: 'ok' });
+  } catch (error) {
+    console.error('Article sync failed', error);
+    return c.json({ error: { message: 'Could not sync GoatCounter. Saved totals are still available.' } }, 502);
+  }
 });
 
 app.notFound((c) => c.json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }, 404));

@@ -1,8 +1,13 @@
+import { getContent } from '../../lib/content';
 import PortfolioLayout from '../../components/PortfolioLayout';
 import Contact from '../../components/Contact';
 import { pageMetadata } from '../../lib/site';
 
-export const metadata = pageMetadata('Contact | Arafat Zihad', 'Get in touch with Arafat Zihad about software development work and collaboration.', '/contact');
+export async function generateMetadata() {
+  const { profile, sections } = await getContent();
+  const header = sections['contact'];
+  return pageMetadata(`${header.title || 'Contact'} | ${profile.fullName}`, header.description || 'Get in touch about software development work and collaboration.', '/contact');
+}
 
 export default function ContactPage() {
   return (

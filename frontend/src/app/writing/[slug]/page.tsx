@@ -1,20 +1,23 @@
+import { getContent } from '../../../lib/content';
+import ArticleVisits from './ArticleVisits';
+import { backendOrigin } from '../../../lib/backend';
 import { notFound } from 'next/navigation';
 import PortfolioLayout from '../../../components/PortfolioLayout';
-import { readingMinutes, writing, writingPath } from '../../../content/writing';
+import { readingMinutes, writingPath } from '../../../content/writing';
 import { pageMetadata, personId, schemaMarkup, site } from '../../../lib/site';
 import '../writing.css';
 
 export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return writing.map(({ slug }) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getContent()).articles.map(({ slug }) => ({ slug }));
 }
 
 type Props = { params: Promise<{ slug: string }> };
 
 async function getPost(params: Props['params']) {
   const { slug } = await params;
-  return writing.find((post) => post.slug === slug) ?? notFound();
+  return (await getContent()).articles.find((post) => post.slug === slug) ?? notFound();
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -25,17 +28,18 @@ export async function generateMetadata({ params }: Props) {
 export default async function ArticlePage({ params }: Props) {
   const post = await getPost(params);
   const path = writingPath(post);
+  const origin = backendOrigin();
   const schema = schemaMarkup({
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.summary,
     url: new URL(path, site).href,
     datePublished: post.publishedAt,
-    author: { '@type': 'Person', '@id': personId, name: 'Arafat Zihad', url: site.href },
+    author: { '@type': 'Person', '@id': personId, name: (await getContent()).profile.fullName, url: site.href },
   });
 
   return (
-    <PortfolioLayout path={path}>
+    <PortfolioLayout path={path} backendOrigin={origin}>
       <article className="section-container writing-shell">
         <a href="/writing" className="writing-back">← All writing</a>
         <header className="writing-article-header">
@@ -43,6 +47,7 @@ export default async function ArticlePage({ params }: Props) {
             <span className="writing-topic">{post.category}</span>
             <time dateTime={post.publishedAt}>{post.publishedAt}</time>
             <span>{readingMinutes(post)} min read</span>
+            {origin && post.showVisits && <ArticleVisits key={post.slug} origin={origin} slug={post.slug} />}
           </div>
           <h1>{post.title}</h1>
           <p>{post.summary}</p>

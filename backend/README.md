@@ -60,6 +60,22 @@ The frontend’s `/status` page calls `GET /health`. Local development allows fr
 
 ## Owner dashboard
 
-The read-only `GET /api/admin/analytics` endpoint requires a bearer token. For local development, generate a token with `openssl rand -hex 32` and set it as `DASHBOARD_TOKEN` in the ignored `backend/.dev.vars` file. For production, set it in Cloudflare with `npx wrangler secret put DASHBOARD_TOKEN`. Keep the token out of the frontend configuration and enter it on the frontend’s `/dashboard` page.
+Open the frontend’s `/dashboard` page and enter the portfolio contact email and owner password. Set `OWNER_EMAIL` if you prefer a different sign-in email. For local development, set `OWNER_PASSWORD` in the ignored `backend/.dev.vars` file. Use a password of at least 16 characters. In production, set it with `npx wrangler secret put OWNER_PASSWORD`, apply the D1 migrations, and deploy the Worker. Rebuild the frontend with `BACKEND_URL` set to the HTTPS Worker origin so Vercel can route dashboard API requests.
 
-The dashboard reads the latest article totals in D1. It shows which articles have yet to sync and refreshes the stored totals on demand. GoatCounter collection and synchronization are separate from refreshing the dashboard.
+The dashboard keeps an authenticated session for seven days. Signing out revokes the current session. Changing the owner password invalidates existing sessions.
+
+The dashboard reads the latest article totals in D1. It shows which articles have yet to sync and refreshes the stored totals on demand. Refreshing the dashboard reads D1 directly.
+
+### Connect GoatCounter
+
+Set `GOATCOUNTER_SITE` to your GoatCounter subdomain code and store a stats-read API key as `GOATCOUNTER_API_KEY` with Wrangler secrets. For local development, put both in `.dev.vars`. In the dashboard, **Sync visits** fetches the latest article counts and updates D1. **Refresh data** rereads D1. The sync is owner-only and keeps saved totals if the provider request fails.
+
+Set the same `GOATCOUNTER_SITE` code in the frontend build environment to enable its tracking script. Set `BACKEND_URL` to the Worker origin for the public article counts. The frontend only needs the site code and publicly readable Worker URL.
+
+## Portfolio admin
+
+The owner-only Site editor lives at `/dashboard`. It saves a versioned site document to D1. Two open tabs cannot silently overwrite each other because a save must match the current revision. Public project and content endpoints exclude article drafts. Use the site editor to set an article to Public or Private draft and to show or hide its visit count.
+
+Local development reads saved content from the Worker on reload. A deployed static frontend reads D1 during its next build. Set `BACKEND_URL` to the Worker origin on Vercel, apply the latest D1 migrations, and deploy both apps. To enable **Publish site** in the editor, create a Vercel Deploy Hook for the production branch and store it as the Worker secret `VERCEL_DEPLOY_HOOK`. Saving and publishing are separate actions. Publishing queues a build, and Vercel shows when it completes.
+
+The Analytics tab shows site visits and events over the last 30 days plus individual article totals from the latest successful GoatCounter sync.

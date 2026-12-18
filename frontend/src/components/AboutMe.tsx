@@ -1,25 +1,26 @@
 import React from 'react';
-import portfolio from "../content/portfolio.json";
+import { getContent } from '../lib/content';
 import SectionHeader from './SectionHeader';
 
-const AboutMe = ({ standalone = false }: { standalone?: boolean }) => {
-    const { about } = portfolio;
+const AboutMe = async ({ standalone = false }: { standalone?: boolean }) => {
+    const { profile: { about, fullName }, sections, media } = await getContent();
+    const header = sections['about-me'];
 
     return (
         <section aria-labelledby="about-me-heading" className="about-section">
             <div className="about-container">
-                <SectionHeader headingLevel={standalone ? 1 : 2} title="about-me" description="" linkText={standalone ? "" : "read-more"} link="/about" />
+                <SectionHeader headingLevel={standalone ? 1 : 2} id="about-me-heading" title={header.title} description={header.description} linkText={standalone ? "" : "read-more"} link="/about" />
 
                 <div className="about-content">
                     <div className="about-image-wrapper">
                         <img
-                            src="/images/arafat-zihad-headshot.webp"
+                            src={media.portrait}
                             className="about-image"
                             width={1080}
                             height={1080}
                             loading="lazy"
                             decoding="async"
-                            alt="Arafat Zihad - Full-Stack Web Developer Headshot"
+                            alt={`${fullName} - Headshot`}
                         />
                     </div>
                     <div className="about-text-wrapper">

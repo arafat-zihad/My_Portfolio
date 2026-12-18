@@ -1,0 +1,86 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "f1971b54-5151-442a-8ad2-1024d9346d12",
+  "prevId": "1f3d5ad8-2889-4f09-9a94-f75f2a95b7a1",
+  "tables": {
+    "article_metrics": {
+      "name": "article_metrics",
+      "columns": {
+        "article_slug": {
+          "name": "article_slug",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "visits": {
+          "name": "visits",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "synced_at": {
+          "name": "synced_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "article_metrics_slug_not_empty": {
+          "name": "article_metrics_slug_not_empty",
+          "value": "length(\"article_metrics\".\"article_slug\") > 0"
+        },
+        "article_metrics_visits_valid": {
+          "name": "article_metrics_visits_valid",
+          "value": "typeof(\"article_metrics\".\"visits\") = 'integer' and \"article_metrics\".\"visits\" between 0 and 9007199254740991"
+        },
+        "article_metrics_synced_at_valid": {
+          "name": "article_metrics_synced_at_valid",
+          "value": "typeof(\"article_metrics\".\"synced_at\") = 'integer' and \"article_metrics\".\"synced_at\" between 1 and 8640000000000000"
+        }
+      }
+    },
+    "owner_sessions": {
+      "name": "owner_sessions",
+      "columns": {
+        "id_hash": {
+          "name": "id_hash",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

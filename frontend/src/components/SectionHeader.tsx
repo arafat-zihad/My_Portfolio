@@ -1,6 +1,6 @@
 import React from 'react';
 
-const SectionHeader = (props: { title: string; description: string; linkText: string; link: string; headingLevel?: 1 | 2 }) => {
+const SectionHeader = (props: { title: string; description: string; linkText: string; link: string; headingLevel?: 1 | 2; id?: string }) => {
     const { title, description, linkText, link } = props;
 
     const Heading = props.headingLevel === 1 ? 'h1' : 'h2';
@@ -9,7 +9,7 @@ const SectionHeader = (props: { title: string; description: string; linkText: st
         <div className="section-header-wrapper">
             <div className="section-header-top">
                 <div className="section-header-title-container">
-                    <Heading className="section-header-title" id={`${title}-heading`}>
+                    <Heading className="section-header-title" id={props.id ?? `${title}-heading`}>
                         <span className="section-header-hash">#</span>{title}
                     </Heading>
                     <div className="section-header-line"></div>

@@ -1,16 +1,15 @@
-import { getProjects } from '../lib/projects';
+import { getContent } from '../lib/content';
 import Portfolio from '../components/Portfolio';
-import portfolio from '../content/portfolio.json';
-import { description, personId, projectPath, schemaMarkup, site, siteTitle, skillNames } from '../lib/site';
+import { personId, projectPath, schemaMarkup, site } from '../lib/site';
 
 export default async function HomePage() {
-  const projects = await getProjects();
+  const { projects, profile: portfolio, skills } = await getContent();
   const profileSchema = schemaMarkup({
     '@type': 'ProfilePage',
     '@id': new URL('/#profile', site).href,
     url: site.href,
-    name: siteTitle,
-    description,
+    name: `${portfolio.fullName} | Full-Stack Web Developer`,
+    description: portfolio.about.main,
     hasPart: projects.map((project) => ({
       '@type': 'WebPage',
       name: project.title,
@@ -23,7 +22,7 @@ export default async function HomePage() {
       url: site.href,
       description: portfolio.about.main,
       sameAs: Object.values(portfolio.socialLinks),
-      knowsAbout: skillNames,
+      knowsAbout: skills.map(({ name }) => name),
     },
   });
 

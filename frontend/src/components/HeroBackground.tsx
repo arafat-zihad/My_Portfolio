@@ -1,10 +1,10 @@
 import React from "react";
 
-const HeroBackground = () => {
+const HeroBackground = ({ image }: { image: string }) => {
   return (
     <div className="video-bg-container">
       <img
-        src="/background/bg.webp"
+        src={image}
         alt=""
         fetchPriority="high"
         className="video-bg-image"

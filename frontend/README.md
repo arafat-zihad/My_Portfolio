@@ -23,7 +23,7 @@ Each entry generates a page at `/projects/<slug>` with its own canonical URL, so
 
 ## Deploy
 
-Set the Vercel project's Root Directory to `frontend`. The [Vercel config](vercel.json) runs `npm run build` and publishes `out/`. The build adds a Content Security Policy with hashes for the generated inline scripts, and Vercel supplies the response headers and immutable caching for fingerprinted assets.
+Set the Vercel project's Root Directory to `frontend`. The [Vercel config](vercel.ts) runs `npm run build` and publishes `out/`. The build adds a Content Security Policy with hashes for the generated inline scripts, and Vercel supplies the response headers and immutable caching for fingerprinted assets.
 
 The production origin defaults to `https://arafat-zihad.vercel.app`. Set `SITE_URL` at build time if the production domain changes. On another static host, serve each exported HTML file at its extensionless URL and return a 404 for unknown routes.
 
@@ -45,4 +45,8 @@ Add published posts to `src/content/writing.ts`. Each post has a stable slug, a 
 
 ## Owner dashboard
 
-Visit `/dashboard` and enter the Worker’s dashboard token. The page uses the same `BACKEND_URL` as the other frontend integrations and forgets the token when you lock the dashboard or reload the page. See the [backend README](../backend/README.md) for setting the Worker secret.
+Visit `/dashboard` and sign in with your owner email and password. Dashboard requests use the frontend origin and are forwarded to the Worker configured by `BACKEND_URL`. The session lasts seven days or until you sign out. See the [backend README](../backend/README.md) for setting the Worker secret.
+
+## Edit the portfolio
+
+Use the Site editor in `/dashboard` to change typography, navigation, homepage sections, profile text, skills, projects, and article visibility. Images can reference an existing file under `public/` or an HTTPS image URL. The default layout and colors come from the portfolio stylesheet. Local edits show after reload. Production changes show after the next static deployment.

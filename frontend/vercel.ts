@@ -1,5 +1,9 @@
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
+const backend = process.env.BACKEND_URL ? new URL(process.env.BACKEND_URL) : undefined;
+if (backend && (backend.protocol !== 'https:' || backend.href !== `${backend.origin}/`)) {
+  throw new Error('BACKEND_URL must be an HTTPS origin for a Vercel deployment.');
+}
+
+export const config = {
   "cleanUrls": true,
   "headers": [
     {
@@ -35,5 +39,9 @@
   ],
   "framework": null,
   "buildCommand": "npm run build",
-  "outputDirectory": "out"
+  "outputDirectory": "out",
+  ...(backend ? {
+    rewrites: [{ source: '/api/admin/:path*', destination: `${backend.origin}/api/admin/:path*` }],
+  } : {}),
+
 }

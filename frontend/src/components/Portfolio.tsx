@@ -1,3 +1,4 @@
+import { getContent } from '../lib/content';
 import PortfolioLayout from './PortfolioLayout';
 import Hero from './Hero';
 import SkillsSection from './SkillsSection';
@@ -6,14 +7,21 @@ import AboutMe from './AboutMe';
 import Contact from './Contact';
 import type { Project } from '../lib/site';
 
-export default function Portfolio({ projects }: { projects: Project[] }) {
+export default async function Portfolio({ projects }: { projects: Project[] }) {
+  const { sections, homeOrder } = await getContent();
+  const content = {
+    home: <Hero />,
+    skills: <SkillsSection />,
+    projects: <ProjectsSection projects={projects} />,
+    'about-me': <AboutMe />,
+    contact: <Contact />,
+  };
+
   return (
     <PortfolioLayout path="/">
-      <div id="home" className="section-container"><Hero /></div>
-      <div id="skills" className="section-container"><SkillsSection /></div>
-      <div id="projects" className="section-container"><ProjectsSection projects={projects} /></div>
-      <div id="about-me" className="section-container"><AboutMe /></div>
-      <div id="contact" className="section-container"><Contact /></div>
+      {homeOrder.filter((key) => sections[key].visible).map((key) => (
+        <div key={key} id={key} className="section-container">{content[key]}</div>
+      ))}
     </PortfolioLayout>
   );
 }

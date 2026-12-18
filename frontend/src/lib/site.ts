@@ -9,7 +9,8 @@ if (site.protocol !== 'https:' || site.href !== `${site.origin}/`) {
 export const description = `Explore ${portfolio.fullName}’s full-stack web development portfolio, featured projects, technical skills, and contact information.`;
 export const siteTitle = `${portfolio.fullName} | Full-Stack Web Developer`;
 export const personId = new URL('/#person', site).href;
-export type Project = (typeof portfolio.projects)[number];
+export type { Project } from '../content/site-content';
+import type { Project } from '../content/site-content';
 
 export const projectPath = (project: Pick<Project, 'slug'>) => `/projects/${project.slug}`;
 export const skillNames = portfolio.skills.map((skill) => skill.split('/').at(-1)?.split('.')[0] ?? skill);

@@ -1,24 +1,23 @@
 import React from "react";
-import portfolio from "../content/portfolio.json";
+import { getContent } from '../lib/content';
 import SectionHeader from "./SectionHeader";
 
-const Contact = ({ standalone = false }: { standalone?: boolean }) => {
-  const { email, socialLinks } = portfolio;
+const Contact = async ({ standalone = false }: { standalone?: boolean }) => {
+  const { profile: { email, socialLinks }, copy, sections } = await getContent();
 
   return (
     <section aria-labelledby="contact-heading" className="contact-section">
       <div className="contact-container">
         <SectionHeader headingLevel={standalone ? 1 : 2}
-          title={"contact"}
-          description={""}
+          id="contact-heading" title={sections.contact.title}
+          description={sections.contact.description}
           linkText={""}
           link={""}
         />
 
         <div className="contact-text-wrapper">
           <p className="contact-desc">
-            I'm currently open to work and get involved in new projects, so get
-            in touch if you'd like to Hire me or work together.
+            {copy.contact}
           </p>
           <p>
             Email me at{" "}

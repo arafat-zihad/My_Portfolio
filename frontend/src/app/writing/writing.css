@@ -134,7 +134,7 @@
 .writing-article-header h1 {
   max-width: 26ch;
   margin-top: 0.85rem;
-  font: 700 clamp(2rem, 6vw, 4rem)/1.1 monospace;
+  font: 700 calc(clamp(2rem, 6vw, 4rem) * var(--heading-scale, 1))/1.1 var(--portfolio-mono, monospace);
   overflow-wrap: anywhere;
 }
 

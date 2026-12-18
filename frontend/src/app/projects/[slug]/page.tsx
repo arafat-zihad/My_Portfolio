@@ -2,7 +2,7 @@ import { getProjects } from '../../../lib/projects';
 import PortfolioLayout from '../../../components/PortfolioLayout';
 import { notFound } from 'next/navigation';
 import ProjectCard from '../../../components/ProjectCard';
-import portfolio from '../../../content/portfolio.json';
+import { getContent } from '../../../lib/content';
 import { pageMetadata, personId, projectPath, schemaMarkup, site } from '../../../lib/site';
 
 export const dynamicParams = false;
@@ -20,7 +20,7 @@ async function findProject(params: ProjectPageProps['params']) {
 
 export async function generateMetadata({ params }: ProjectPageProps) {
   const project = await findProject(params);
-  return pageMetadata(`${project.title} | ${portfolio.fullName}`, project.description, projectPath(project), project.image);
+  return pageMetadata(`${project.title} | ${(await getContent()).profile.fullName}`, project.description, projectPath(project), project.image);
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
@@ -31,7 +31,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     name: project.title,
     description: project.description,
     image: new URL(project.image, site).href,
-    author: { '@type': 'Person', '@id': personId, name: portfolio.fullName, url: site.href },
+    author: { '@type': 'Person', '@id': personId, name: (await getContent()).profile.fullName, url: site.href },
     keywords: project.techStack,
   });
 
